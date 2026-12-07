@@ -185,6 +185,33 @@ final class KositValidatorTest extends TestCase
         $this->assertSame(__DIR__, $this->getPrivatePropertyFromObject($kositValidator, 'baseDirectory')->getValue($kositValidator));
     }
 
+    public function testCleanupOfUnreadableBaseDirectoryDoesNotIterateOverFailedScandir(): void
+    {
+        $unreadableDirectory = PathUtils::combinePathWithFile(sys_get_temp_dir(), uniqid('kosit-unreadable-', true));
+
+        mkdir($unreadableDirectory);
+        chmod($unreadableDirectory, 0000);
+
+        if (is_readable($unreadableDirectory)) {
+            chmod($unreadableDirectory, 0700);
+            rmdir($unreadableDirectory);
+            $this->markTestSkipped('Directory permissions are not enforced for the current user');
+        }
+
+        try {
+            $kositValidator = new ZugferdKositValidator();
+            $kositValidator->setBaseDirectory($unreadableDirectory);
+
+            $this->getPrivateMethodFromObject($kositValidator, 'cleanupBaseDirectoryInternal')->invokeArgs($kositValidator, [$unreadableDirectory]);
+
+            $this->assertCount(1, $kositValidator->getProcessErrors());
+            $this->assertStringContainsString($unreadableDirectory, $kositValidator->getProcessErrors()[0]);
+        } finally {
+            chmod($unreadableDirectory, 0700);
+            rmdir($unreadableDirectory);
+        }
+    }
+
     public function testSetBaseDirectoryWhichNotExists(): void
     {
         $kositValidator = new ZugferdKositValidator();
