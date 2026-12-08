@@ -1199,7 +1199,13 @@ class ZugferdKositValidator
             return;
         }
 
-        $objects = scandir($directoryToRemove);
+        $objects = @scandir($directoryToRemove);
+
+        if (false === $objects) {
+            $this->addToMessageBag(sprintf('Unable to read the contents of directory %s', $directoryToRemove));
+
+            return;
+        }
 
         foreach ($objects as $object) {
             if ('.' !== $object && '..' !== $object) {
