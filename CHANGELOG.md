@@ -1,3 +1,13 @@
+## v1.0.137
+
+``Previous version v1.0.136``
+
+| Type | Hash    | Date    | Author  | Subject  | Issue(s)
+| :--- | :------ | :------ | :------ | :------- | :-----------: 
+| :bug:  | [d7fd586](https://github.com/horstoeko/zugferd/commit/d7fd586) | 2026-12-15 05:33:48 CET | HorstOeko | [FIX] Include uncompressed file size in embedded PDF attachment parameters () () | [#405](https://github.com/horstoeko/zugferd/issues/405), [#406](https://github.com/horstoeko/zugferd/issues/406)
+
+:exclamation: _There is one internal commit_
+
 ## v1.0.136
 
 ``Previous version v1.0.135``
