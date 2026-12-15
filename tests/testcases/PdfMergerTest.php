@@ -99,6 +99,19 @@ final class PdfMergerTest extends TestCase
         $this->assertEquals(ZugferdDocumentPdfBuilder::AF_RELATIONSHIP_DATA, $pdfFilespecDetails['AFRelationship']);
         $this->assertEquals('Factur-X Invoice', $pdfFilespecDetails['Desc']);
 
+        $pdfEmbeddedFiles = $pdfParsed->getObjectsByType('EmbeddedFile');
+
+        $this->assertCount(1, $pdfEmbeddedFiles);
+
+        $pdfEmbeddedFile = reset($pdfEmbeddedFiles);
+        $pdfEmbeddedFileDetails = $pdfEmbeddedFile->getDetails();
+
+        $this->assertArrayHasKey('Params', $pdfEmbeddedFileDetails);
+        $this->assertIsArray($pdfEmbeddedFileDetails['Params']);
+        $this->assertArrayHasKey('ModDate', $pdfEmbeddedFileDetails['Params']);
+        $this->assertArrayHasKey('Size', $pdfEmbeddedFileDetails['Params']);
+        $this->assertEquals(strlen($pdfEmbeddedFile->getContent()), $pdfEmbeddedFileDetails['Params']['Size']);
+
         $this->assertSame('EN 16931', $this->getPrivateMethodFromObject($pdfMerger, 'getProfileDefinitionParameter')->invokeArgs($pdfMerger, ['xmpname']));
         $this->assertSame('EN 16931 (COMFORT)', $this->getPrivateMethodFromObject($pdfMerger, 'getProfileDefinitionParameter')->invokeArgs($pdfMerger, ['altname']));
         $this->expectException(ZugferdUnknownProfileParameterException::class);

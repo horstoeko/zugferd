@@ -429,6 +429,18 @@ final class PdfBuilderEn16931Test extends TestCase
         $this->assertEquals('text/plain', $pdfFilespecDetailsEF_UF['Subtype']);
         $this->assertEquals('EmbeddedFile', $pdfFilespecDetailsEF_UF['Type']);
         $this->assertEquals(195, $pdfFilespecDetailsEF_UF['Length']);
+
+        $pdfEmbeddedFiles = $pdfParsed->getObjectsByType('EmbeddedFile');
+
+        foreach ($pdfEmbeddedFiles as $pdfEmbeddedFile) {
+            $pdfEmbeddedFileDetails = $pdfEmbeddedFile->getDetails();
+
+            $this->assertArrayHasKey('Params', $pdfEmbeddedFileDetails);
+            $this->assertIsArray($pdfEmbeddedFileDetails['Params']);
+            $this->assertArrayHasKey('ModDate', $pdfEmbeddedFileDetails['Params']);
+            $this->assertArrayHasKey('Size', $pdfEmbeddedFileDetails['Params']);
+            $this->assertEquals(strlen($pdfEmbeddedFile->getContent()), $pdfEmbeddedFileDetails['Params']['Size']);
+        }
     }
 
     public function testAttachAdditionalFileByContentEmptyContent(): void
