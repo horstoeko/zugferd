@@ -612,7 +612,7 @@ class ZugferdKositValidator
         $baseDirectory = PathUtils::combinePathWithPath($this->baseDirectory, sprintf('kositvalidator-%s', $baseDirectorySuffix));
 
         if (!is_dir($baseDirectory)) {
-            @mkdir($baseDirectory);
+            @mkdir($baseDirectory, 0700);
         }
 
         return $baseDirectory;
@@ -1039,7 +1039,7 @@ class ZugferdKositValidator
 
         curl_setopt($httpConnection, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($httpConnection, CURLOPT_HEADER, true);
-        curl_setopt($httpConnection, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($httpConnection, CURLOPT_FOLLOWLOCATION, false);
         curl_setopt($httpConnection, CURLOPT_ENCODING, '');
         curl_setopt($httpConnection, CURLOPT_AUTOREFERER, true);
         curl_setopt($httpConnection, CURLOPT_CONNECTTIMEOUT, 10);
@@ -1061,20 +1061,29 @@ class ZugferdKositValidator
 
         unset($httpConnection);
 
-        if (($responseStatusCode < 200) || ($responseStatusCode >= 400)) {
-            if (preg_match('/<\?xml.*?\?>.*<\/.+>/s', $response, $matches)) {
-                $this->parseValidatorXmlReportByContent($matches[0]);
-                $this->validationExecuted = true;
-            }
+        if (200 === $responseStatusCode) {
+            $this->validationExecuted = true;
+
+            return true;
+        }
+
+        if (406 !== $responseStatusCode) {
+            $this->addToMessageBag(sprintf('Unexpected HTTP status code: %s', $responseStatusCode));
 
             return false;
         }
 
-        // The remote validator answered with a success status code, so the document was checked
+        if (preg_match('/<\?xml.*?\?>.*<\/.+>/s', $response, $matches)) {
+            $this->parseValidatorXmlReportByContent($matches[0]);
+        }
+
+        if ([] === $this->getValidationErrors()) {
+            $this->addToMessageBag('The document was rejected by the validator', self::MSG_TYPE_VALIDATIONERROR);
+        }
 
         $this->validationExecuted = true;
 
-        return true;
+        return false;
     }
 
     /**
