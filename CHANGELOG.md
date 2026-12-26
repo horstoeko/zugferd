@@ -1,3 +1,15 @@
+## v1.0.138
+
+``Previous version v1.0.137``
+
+| Type | Hash    | Date    | Author  | Subject  | Issue(s)
+| :--- | :------ | :------ | :------ | :------- | :-----------: 
+| :new:  | [8628699](https://github.com/horstoeko/zugferd/commit/8628699) | 2026-12-26 12:17:18 CET | HorstOeko | [ENH] Safer handling of attachments in ZugferdDocumentReader | 
+| :bug:  | [2446e07](https://github.com/horstoeko/zugferd/commit/2446e07) | 2026-12-26 12:04:35 CET | HorstOeko | [FIX] Remove PHP generator dependency from legacy PHP CI builds | 
+| :bug:  | [6389a54](https://github.com/horstoeko/zugferd/commit/6389a54) | 2026-12-25 17:47:57 CET | HorstOeko | [FIX] Correct HTTP status handling in remote KoSIT validation | 
+
+:exclamation: _There is one internal commit_
+
 ## v1.0.137
 
 ``Previous version v1.0.136``
