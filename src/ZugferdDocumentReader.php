@@ -2295,8 +2295,11 @@ class ZugferdDocumentReader extends ZugferdDocument
             && false === StringUtils::stringIsNullOrEmpty($binaryObject)
             && false === StringUtils::stringIsNullOrEmpty($this->binarydatadirectory)
         ) {
-            $binaryDataFilename = PathUtils::combinePathWithFile($this->binarydatadirectory, $binaryFilename);
-            FileUtils::base64ToFile($binaryObject, $binaryDataFilename);
+            $binaryDataFilename = $this->resolveBinaryDataFilename($binaryFilename);
+
+            if ('' !== $binaryDataFilename) {
+                FileUtils::base64ToFile($binaryObject, $binaryDataFilename);
+            }
         } else {
             $binaryDataFilename = '';
         }
@@ -3763,8 +3766,11 @@ class ZugferdDocumentReader extends ZugferdDocument
             && false === StringUtils::stringIsNullOrEmpty($binarydata)
             && false === StringUtils::stringIsNullOrEmpty($this->binarydatadirectory)
         ) {
-            $binaryDataFilename = PathUtils::combinePathWithFile($this->binarydatadirectory, $binaryDataFilename);
-            FileUtils::base64ToFile($binarydata, $binaryDataFilename);
+            $binaryDataFilename = $this->resolveBinaryDataFilename($binaryDataFilename);
+
+            if ('' !== $binaryDataFilename) {
+                FileUtils::base64ToFile($binarydata, $binaryDataFilename);
+            }
         } else {
             $binaryDataFilename = '';
         }
@@ -4584,5 +4590,23 @@ class ZugferdDocumentReader extends ZugferdDocument
         }
 
         return $result;
+    }
+
+    /**
+     * Get the full filename for an attachment. The given filename comes from the document, therefore
+     * only its last part is used. It must not lead out of the directory for the binary data.
+     *
+     * @param  string $filename
+     * @return string Empty if there is no usable filename
+     */
+    private function resolveBinaryDataFilename(string $filename): string
+    {
+        $filename = (string) preg_replace('/^.*[\/\\\]/s', '', $filename);
+
+        if (in_array($filename, ['', '.', '..'], true)) {
+            return '';
+        }
+
+        return PathUtils::combinePathWithFile($this->binarydatadirectory, $filename);
     }
 }
