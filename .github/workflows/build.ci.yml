@@ -74,6 +74,7 @@ jobs:
         run: >-
           composer remove --dev --no-update
           friendsofphp/php-cs-fixer
+          nette/php-generator
           phpstan/phpstan
           phpstan/phpstan-deprecation-rules
           phpstan/phpstan-strict-rules

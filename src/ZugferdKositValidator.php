@@ -1047,6 +1047,7 @@ class ZugferdKositValidator
         curl_setopt($httpConnection, CURLOPT_POST, true);
         curl_setopt($httpConnection, CURLOPT_POSTFIELDS, $this->getDocumentContent());
         curl_setopt($httpConnection, CURLOPT_HTTPHEADER, ['Content-Type: application/xml']);
+        curl_setopt($httpConnection, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 
         $response = curl_exec($httpConnection);
 
